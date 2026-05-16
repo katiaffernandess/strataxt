@@ -7,7 +7,8 @@ async function getUserDbId(supabase: ReturnType<typeof createServerClient>, cler
   return data?.id ?? null
 }
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
@@ -18,7 +19,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   const { data: analise, error } = await supabase
     .from('analises')
     .select('*, resultados(payload)')
-    .eq('id', params.id)
+    .eq('id', id)
     .eq('user_id', dbUserId)
     .single()
 
@@ -26,7 +27,8 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   return NextResponse.json({ analise })
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
@@ -37,7 +39,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
   const { error } = await supabase
     .from('analises')
     .delete()
-    .eq('id', params.id)
+    .eq('id', id)
     .eq('user_id', dbUserId)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
